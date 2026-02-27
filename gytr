@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASTRALIS — Supreme Astrology</title>
+    <style>
+        :root { --gold: #c5a059; --bg: #050508; --card-glass: rgba(255, 255, 255, 0.03); }
+        body { background: var(--bg); color: white; font-family: 'Georgia', serif; margin: 0; overflow-x: hidden; }
+        
+        .stars-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+                    background: radial-gradient(circle at 50% 50%, #11111d 0%, #050508 100%); z-index: -1; }
+
+        header { text-align: center; padding: 80px 20px; }
+        h1 { font-size: 3.5rem; letter-spacing: 12px; text-transform: uppercase; 
+             background: linear-gradient(to bottom, #fff, var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .container { display: flex; gap: 30px; flex-wrap: wrap; justify-content: center; max-width: 1200px; margin: 0 auto; padding: 20px; }
+        
+        .card { background: var(--card-glass); border: 1px solid rgba(197, 160, 89, 0.2); backdrop-filter: blur(12px);
+                border-radius: 4px; padding: 40px; width: 320px; text-align: center; transition: 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        .card:hover { border-color: var(--gold); transform: translateY(-10px); box-shadow: 0 15px 40px rgba(0,0,0,0.5); }
+
+        .price { font-size: 2.5rem; color: var(--gold); margin: 25px 0; font-weight: 300; }
+        
+        input, select { width: 100%; background: transparent; border: none; border-bottom: 1px solid rgba(255,255,255,0.2);
+                        color: white; padding: 12px 0; margin-bottom: 25px; outline: none; font-size: 1rem; }
+        
+        .btn { background: var(--gold); color: black; border: none; padding: 18px; text-transform: uppercase;
+               letter-spacing: 3px; font-weight: bold; cursor: pointer; width: 100%; transition: 0.4s; }
+        .btn:hover { background: #fff; box-shadow: 0 0 20px var(--gold); }
+
+        /* Экраны процесса */
+        #process-screen, #success-screen { display: none; text-align: center; padding: 50px; }
+        .orbit { width: 100px; height: 100px; border: 1px solid var(--gold); border-radius: 50%; 
+                 margin: 0 auto 30px; position: relative; animation: spin 3s linear infinite; }
+        .orbit::after { content: ''; position: absolute; top: -5px; left: 50%; width: 10px; height: 10px; 
+                        background: var(--gold); border-radius: 50%; box-shadow: 0 0 15px var(--gold); }
+        
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<div class="stars-bg"></div>
+
+<header>
+    <h1>Astralis</h1>
+    <p style="letter-spacing: 4px; opacity: 0.5;">Персональные звездные вычисления</p>
+</header>
+
+<div class="container" id="main-ui">
+    <div class="card">
+        <h3>Экспресс-разбор</h3>
+        <div class="price">500 ₽</div>
+        <select id="zodiac">
+            <option value="" disabled selected>Выберите знак</option>
+            <option>Овен</option><option>Телец</option><option>Близнецы</option>
+            <option>Рак</option><option>Лев</option><option>Дева</option>
+            <option>Весы</option><option>Скорпион</option><option>Стрелец</option>
+            <option>Козерог</option><option>Водолей</option><option>Рыбы</option>
+        </select>
+        <input type="text" id="birthdate" placeholder="ДД.ММ.ГГГГ">
+        <button class="btn" onclick="sendOrder()">Заказать</button>
+    </div>
+
+    <div class="card" style="border: 1px solid var(--gold);">
+        <h3>Полный разбор</h3>
+        <div class="price">7 000 ₽</div>
+        <p style="font-size: 0.9rem; opacity: 0.7; height: 80px;">Глубокая трансформация и анализ всех 12 домов гороскопа.</p>
+        <button class="btn" onclick="window.location.href='https://t.me/ТВОЙ_НИК'">Заказать</button>
+    </div>
+
+    <div class="card">
+        <h3>Консультация</h3>
+        <div class="price">12 000 ₽</div>
+        <p style="font-size: 0.9rem; opacity: 0.7; height: 80px;">Личный диалог с Мастером и ответы на сокровенные вопросы.</p>
+        <button class="btn" onclick="window.location.href='https://t.me/ТВОЙ_НИК'">Связаться</button>
+    </div>
+</div>
+
+<div id="process-screen">
+    <div class="orbit"></div>
+    <h2 id="status">Инициализация потока данных...</h2>
+    <p style="opacity: 0.5;">Сопоставляем положение планет в момент вашего рождения</p>
+</div>
+
+<div id="success-screen">
+    <h1 style="font-size: 2rem;">Запрос принят</h1>
+    <p>Мастер приступил к расшифровке вашей карты. <br>Результат будет отправлен вам в ближайшее время.</p>
+    <button class="btn" style="width: auto;" onclick="location.reload()">Вернуться</button>
+</div>
+
+<script>
+    const TELEGRAM_BOT_TOKEN = 'ВСТАВЬ_СЮДА_ТОКЕН';
+    const TELEGRAM_CHAT_ID = 'ВСТАВЬ_СЮДА_ID';
+
+    async function sendOrder() {
+        const zodiac = document.getElementById('zodiac').value;
+        const date = document.getElementById('birthdate').value;
+
+        if (!zodiac || !date) { alert("Заполните данные для расчета"); return; }
+
+        document.getElementById('main-ui').style.display = 'none';
+        document.getElementById('process-screen').style.display = 'block';
+
+        const statuses = ["Синхронизация с эфемеридами...", "Анализ натальных аспектов...", "Формирование отчета..."];
+        let i = 0;
+        const timer = setInterval(() => {
+            if(i < statuses.length) document.getElementById('status').innerText = statuses[i++];
+        }, 2000);
+
+        try {
+            await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    chat_id: TELEGRAM_CHAT_ID,
+                    text: `🔮 НОВЫЙ ЗАКАЗ: 500₽\n📍 Знак: ${zodiac}\n📅 Дата: ${date}`
+                })
+            });
+            
+            setTimeout(() => {
+                clearInterval(timer);
+                document.getElementById('process-screen').style.display = 'none';
+                document.getElementById('success-screen').style.display = 'block';
+            }, 6500);
+        } catch (e) { alert("Ошибка связи с сервером"); }
+    }
+</script>
+</body>
+</html>
